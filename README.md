@@ -1,23 +1,58 @@
-# Retaino – Spaced-repetition flashcards (Kotlin + Jetpack Compose)
+Rentaino
+Rentaino is an Android flashcard application designed to help users organize what they learn and review it regularly using spaced repetition. Users can create decks, add and format flashcards, study cards, and track their learning activity.
 
-## Structure 
+Features
+Flashcard organization
+- Create and manage flashcard decks.
+- View deck details and organize cards into collections.
+- Add, edit, and review flashcards.
+Flashcard editor
+- Format text with options such as bold, italic, underline, colors, and other text effects.
+- Add images and audio to flashcards.
+- Keep front-side and back-side content and attachments separate.
+Spaced repetition
+- Review cards using four answer ratings: Again, Hard, Good, and Easy.
+- Schedule future reviews based on the selected rating.
+- Track study progress and consecutive study days (study streak).
+Discover decks
+- Search for decks shared by other users and import them into your collection.
+- This feature requires a shared-deck data source or backend if it is not already connected.
+Profile
+- View learning statistics and study streak.
+- Access app settings and account actions where supported.
 
-app/src/main/java/com/retaino/app/
-  MainActivity.kt, RetainoApp.kt
-  data/        Entities, Daos, RetainoDatabase, Repository, UserPrefs, DiscoverCatalog, AppContainer
-  scheduler/   Scheduler.kt        <- Again / Hard / Good / Easy logic (Anki SM-2 defaults)
-  viewmodel/   Session, Decks, DeckDetail, Study, Profile ViewModels
-  ui/theme/    Color.kt, Theme.kt  <- light-blue palette, light + dark
-  ui/components/  Common.kt, RichText.kt
-  ui/navigation/  Navigation.kt
-  ui/screens/  WelcomeScreen, LoginScreen, SignUpScreen, MainScreen (bottom nav),
-               DecksScreen, DiscoverScreen, ProfileScreen, SettingsScreen,
-               NewDeckScreen, AddCardScreen, DeckDetailScreen, StudyScreen
-```
+Technology stack
+- Language: Kotlin
+- UI: Jetpack Compose
+- Navigation: Android Navigation
+- Local database: Room
+- Preferences and lightweight state: DataStore
+- Scheduling: App-level spaced-repetition logic
+  
+  
+Architecture
+The app follows a layered structure:
+Screens (Jetpack Compose + Navigation)
+              |
+          ViewModels
+              |
+          Repository
+          /    |     \
+       Room DataStore Scheduler
+- Screens: Display the app UI and collect user interactions.
+- ViewModels: Hold screen state and handle UI actions.
+- Repository: Provides a central place for reading and saving app data.
+- Room: Stores structured local data such as decks, cards, and study history.
+- DataStore: Stores lightweight preferences and session-related state.
+- Scheduler: Applies the spaced-repetition rules and calculates review timing.
 
-## Scheduling (Scheduler.kt)
-New card (steps 1 min → 10 min): Again 1 min · Hard 5.5 min (shown "5 min") · Good 10 min (Good again → 1 day) · Easy 4 days.
-Review card: Again → relearn in 10 min, interval 1 day, ease −20% · Hard ×1.2, ease −15% · Good ×2.5 · Easy ×2.5×1.3, ease +15%.
-Example, 10-day card: Hard 12 · Good 25 · Easy 33 days. A ±5 % random fuzz is applied to applied intervals ≥ 7 days.
-Review *timing* (due date) is stored per card; the *order* of cards in a session is: learning → due reviews → new (max 20 new per session).
+  
 
+The current architecture is designed around local Android storage. Room and DataStore can support the app's on-device data and preferences without requiring a remote service.
+
+
+Future improvements
+- Add automated tests for scheduling calculations and data operations.
+- Add reliable backup, restore, and export options.
+- Connect a backend for user accounts, shared decks, and cross-device synchronization.
+- Improve accessibility and support for different screen sizes.
